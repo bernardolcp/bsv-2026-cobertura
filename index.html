@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSV 2026 — Cobertura</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --text2: #999;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --orange: #f97316;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Slide system */
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 500;
+    letter-spacing: 2px;
+  }
+
+  .slide-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* Cover */
+  .cover {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0a0a0a 0%, #111827 50%, #0a0a0a 100%);
+  }
+
+  .cover h1 {
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: -3px;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .cover h1 span { color: var(--accent); }
+
+  .cover .subtitle {
+    font-size: 22px;
+    color: var(--text2);
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+
+  .cover .dates {
+    display: inline-flex;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .cover .dates span { color: var(--accent2); }
+
+  /* Section headers */
+  h2 {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 40px;
+    line-height: 1.1;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* Calendar */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .cal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  .cal-card:hover { transform: translateY(-4px); }
+
+  .cal-card.active { border-color: var(--accent); }
+
+  .cal-date {
+    font-size: 13px;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .cal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .cal-items {
+    list-style: none;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .cal-items li::before {
+    content: ">";
+    color: var(--accent);
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  .cal-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 12px;
+  }
+
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .badge-purple { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .badge-orange { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+  /* Format cards */
+  .formats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .format-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .format-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .format-card:nth-child(1)::before { background: var(--accent); }
+  .format-card:nth-child(2)::before { background: var(--green); }
+  .format-card:nth-child(3)::before { background: var(--purple); }
+  .format-card:nth-child(4)::before { background: var(--yellow); }
+  .format-card:nth-child(5)::before { background: var(--orange); }
+  .format-card:nth-child(6)::before { background: var(--red); }
+
+  .format-num {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .format-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .format-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .format-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .format-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .format-meta .val { color: var(--text); font-weight: 600; }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .tag-new { background: rgba(34,197,94,0.15); color: var(--green); }
+  .tag-proven { background: rgba(59,130,246,0.15); color: var(--accent2); }
+
+  /* Checklists */
+  .checklist-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .checklist-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .checklist-box h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    margin-top: 1px;
+  }
+
+  .must .check-box { border-color: var(--red); }
+  .nice .check-box { border-color: var(--yellow); }
+
+  /* This or That */
+  .tot-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .tot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .tot-cat {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  .tot-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tot-vs .vs {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* Roteiro */
+  .script-flow {
+    display: flex;
+    gap: 0;
+    margin-top: 20px;
+    position: relative;
+  }
+
+  .script-step {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+  }
+
+  .script-step:first-child { border-radius: 16px 0 0 16px; }
+  .script-step:last-child { border-radius: 0 16px 16px 0; }
+
+  .script-step .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .script-step .step-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .script-step .step-example {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .script-step .step-time {
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  /* People table */
+  .people-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+
+  .people-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text2);
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .people-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .people-table tr:hover td { background: var(--surface); }
+
+  .priority-high {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(239,68,68,0.15);
+    color: var(--red);
+  }
+
+  /* Media tiers */
+  .media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  .media-tier {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .media-tier h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .media-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .media-item:last-child { border-bottom: none; }
+
+  .media-item .name { font-weight: 600; }
+  .media-item .action { color: var(--text2); font-size: 12px; }
+
+  /* Pendencias */
+  .pend-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+
+  .pend-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text2);
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pend-table td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pend-table .status {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* Equipe */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .team-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 24px;
+  }
+
+  .team-role {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .team-who {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .team-equip {
+    font-size: 11px;
+    color: var(--accent2);
+    font-weight: 500;
+  }
+
+  /* Questions grid for Bate-Bola */
+  .questions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  .q-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .q-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .q-item {
+    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  .q-item:last-child { border-bottom: none; }
+
+  .q-item::before {
+    content: '"';
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 18px;
+    margin-right: 4px;
+  }
+
+  /* Summary stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Day breakdown */
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .day-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 32px;
+    font-weight: 900;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .day-badge.hh { background: var(--green); }
+  .day-badge.d2 { background: var(--accent); }
+  .day-badge.d3 { background: var(--purple); }
+
+  .day-info h2 { font-size: 32px; margin-bottom: 4px; }
+  .day-info .day-sub { font-size: 14px; color: var(--text2); }
+
+  .day-blocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .day-blocks.single { grid-template-columns: 1fr; }
+
+  .day-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .day-block h4 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .block-section {
+    margin-bottom: 14px;
+  }
+
+  .block-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .block-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    padding: 4px 0;
+    line-height: 1.4;
+  }
+
+  .block-item .bi-check {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    margin-top: 1px;
+  }
+
+  .block-item .bi-check.must { border-color: var(--red); }
+
+  .block-item .bi-bullet {
+    color: var(--accent);
+    font-weight: 800;
+    margin-top: -1px;
+  }
+
+  .day-must-row {
+    background: var(--surface);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .day-must-row h4 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .must-items-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .must-chip {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  .day-stories {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 12px;
+  }
+
+  .day-stories h4 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .stories-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .story-chip {
+    background: rgba(249,115,22,0.1);
+    border: 1px solid rgba(249,115,22,0.2);
+    color: var(--text2);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  /* People card grid */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .person-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .person-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .person-role {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  /* Carrossel Nativo example */
+  .carousel-example {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .carousel-example h4 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+
+  .carousel-frames {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+  }
+
+  .carousel-frame {
+    flex-shrink: 0;
+    width: 160px;
+    height: 284px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+
+  .carousel-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .carousel-frame .frame-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    padding: 24px 10px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+  }
+
+  .carousel-desc {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .carousel-desc strong { color: var(--text); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px;
+    font-size: 12px;
+    color: var(--text2);
+    border-top: 1px solid var(--border);
+  }
+
+  @media print {
+    .slide { min-height: auto; page-break-after: always; padding: 30px 40px; }
+    body { background: white; color: #111; }
+    .cal-card, .format-card, .checklist-box, .media-tier, .team-card, .q-box, .stat-card, .tot-card, .script-step {
+      background: #f8f8f8; border-color: #ddd;
+    }
+    .slide-number, .slide-label { color: #666; }
+    h2, .format-name, .cal-title { color: #111; }
+    .format-desc, .cal-items, .media-item .action, .step-example, .team-who, .q-item { color: #555; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Cover -->
+<div class="slide cover">
+  <div class="slide-label">Guia Operacional</div>
+  <h1>Cobertura <span>BSV 2026</span></h1>
+  <p class="subtitle">Plano de conteudo para Instagram &mdash; formatos, roteiros, checklists</p>
+  <div class="dates">
+    <span>06-08 Abril 2026</span> | Monking x BSV
+  </div>
+</div>
+
+<!-- SLIDE 2: Resumo / Stats -->
+<div class="slide">
+  <span class="slide-number">02</span>
+  <div class="slide-label">Visao Geral</div>
+  <h2>Numeros-Chave</h2>
+  <p style="color: var(--text2); margin-bottom: 24px; font-size: 14px;"><a href="https://bernardolcp.github.io/bsv-2025-report/" target="_blank" style="color: var(--accent2); text-decoration: none; border-bottom: 1px solid var(--accent2);">Ver analise completa BSV 2025 &rarr;</a></p>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Dias de evento</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Formatos de conteudo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">40-48</div>
+      <div class="stat-label">Posts durante evento</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">45+</div>
+      <div class="stat-label">Stories</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">200+</div>
+      <div class="stat-label">Meta likes avg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">7+</div>
+      <div class="stat-label">Meta comments avg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">15+</div>
+      <div class="stat-label">Posts pos-evento</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">8</div>
+      <div class="stat-label">Veiculos de midia</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: DIA 1 — Happy Hour -->
+<div class="slide">
+  <span class="slide-number">03</span>
+  <div class="slide-label">Breakdown por Dia</div>
+
+  <div class="day-header">
+    <div class="day-badge hh">D1</div>
+    <div class="day-info">
+      <h2>Dia 1 &mdash; Happy Hour</h2>
+      <div class="day-sub">06/04 (Domingo) &bull; ~3 horas &bull; Networking &bull; Meta: 10-14 posts + 15 stories</div>
+    </div>
+  </div>
+
+  <div class="day-blocks single">
+    <div class="day-block">
+      <h4>Agenda de Conteudo (3h)</h4>
+
+      <div class="block-section">
+        <div class="block-section-title">Inicio do evento</div>
+        <div class="block-item"><span class="bi-bullet">></span> POV "chegando no BSV 2026" (Pessoa 2)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Video boas-vindas pra WhatsApp &mdash; alguem fala "bem-vindos" (definir quem)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Durante o Happy Hour (fluxo continuo)</div>
+        <div class="block-item"><span class="bi-bullet">></span> <strong>Bate-bola BSV:</strong> 3 entrevistas tom leve (Pessoa 1)</div>
+        <div class="block-item"><span class="bi-bullet">></span> <strong>This or That:</strong> 2 compilados &mdash; "Bootstrap ou VC?", "SP ou Vale?" (Pessoa 1)</div>
+        <div class="block-item"><span class="bi-bullet">></span> <strong>Fotos comprovacao midia</strong> &mdash; capturar early pra sponsors</div>
+        <div class="block-item"><span class="bi-bullet">></span> Gravar takes de <strong>"Quem voce quer ouvir amanha?"</strong> com varias pessoas</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Final do Happy Hour</div>
+        <div class="block-item"><span class="bi-bullet">></span> <strong>Reel compilado</strong> "Quem voce quer ouvir amanha?" &mdash; varias respostas cortadas (Editor remoto)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Roteiro sugerido &mdash; Perguntas HH</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Descreve a BSV em uma palavra</div>
+        <div class="block-item"><span class="bi-bullet">"</span> O que te trouxe aqui do outro lado do mundo?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Qual palestra voce nao vai perder amanha?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Seu hot take mais controverso sobre IA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-must-row">
+    <h4>Must-Have do Dia 1</h4>
+    <div class="must-items-row">
+      <span class="must-chip">Video boas-vindas WhatsApp</span>
+      <span class="must-chip">POV chegada</span>
+      <span class="must-chip">Fotos comprovacao midia</span>
+      <span class="must-chip">3 bate-bolas tom leve</span>
+      <span class="must-chip">Reel "Quem voce quer ouvir amanha?"</span>
+      <span class="must-chip">Abordar sponsors presentes (take 30s cada)</span>
+    </div>
+  </div>
+
+  <div class="day-stories">
+    <h4>Stories (15+ continuo)</h4>
+    <div class="stories-items">
+      <span class="story-chip">Venue / montagem</span>
+      <span class="story-chip">Chegada dos participantes</span>
+      <span class="story-chip">Rostos conhecidos</span>
+      <span class="story-chip">Drinks / comida</span>
+      <span class="story-chip">Energia do evento</span>
+      <span class="story-chip">Enquete: "qual palestra?"</span>
+      <span class="story-chip">Repost de quem marcar @bsv</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: DIA 2 — Conferencia 1 -->
+<div class="slide">
+  <span class="slide-number">04</span>
+  <div class="slide-label">Breakdown por Dia</div>
+
+  <div class="day-header">
+    <div class="day-badge d2">D2</div>
+    <div class="day-info">
+      <h2>Dia 2 &mdash; Conferencia 1</h2>
+      <div class="day-sub">07/04 (Segunda) &bull; Dia mais intenso &bull; Meta: 13-17 posts + 15 stories</div>
+    </div>
+  </div>
+
+  <div class="day-blocks">
+    <div class="day-block">
+      <h4>Manha</h4>
+
+      <div class="block-section">
+        <div class="block-section-title">Abertura (8-9h)</div>
+        <div class="block-item"><span class="bi-bullet">></span> POV abertura do dia (Pessoa 2)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Foto do lider/apresentador do 1o painel subindo ao palco</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Palestras da manha</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto + video + carrossel nativo de CADA painel</strong> (Pessoa 3)</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto dos lideres de painel</strong> no palco</div>
+        <div class="block-item"><span class="bi-bullet">></span> "O Minuto que Parou a Sala" &mdash; 1-2 quote clips (Pessoa 3)</div>
+        <div class="block-item"><span class="bi-bullet">></span> <strong>Carrossel Nativo:</strong> foto speaker + hot takes (montar no IG &mdash; ver exemplo abaixo)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Intervalo da manha</div>
+        <div class="block-item"><span class="bi-bullet">></span> Bate-bola BSV: 2-3 entrevistas nos corredores (Pessoa 1)</div>
+        <div class="block-item"><span class="bi-bullet">></span> This or That: gravar respostas pra compilar (Pessoa 1)</div>
+        <div class="block-item"><div class="bi-check must"></div> Abordar <strong>sponsors</strong> pra take de 30s</div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <h4>Tarde</h4>
+
+      <div class="block-section">
+        <div class="block-section-title">Palestras da tarde</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto + video + carrossel nativo</strong> (continua, Pessoa 3)</div>
+        <div class="block-item"><span class="bi-bullet">></span> "O Minuto que Parou a Sala" &mdash; 2 quote clips (Pessoa 3)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Mais carrosseis nativos com hot takes dos speakers da tarde</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Intervalos da tarde</div>
+        <div class="block-item"><span class="bi-bullet">></span> Bate-bola BSV: 3-5 entrevistas (Pessoa 1)</div>
+        <div class="block-item"><div class="bi-check must"></div> Videos com <strong>parceiros</strong> (Estudar, Endeavor, Na Pratica)</div>
+        <div class="block-item"><div class="bi-check must"></div> Gravar <strong>experiences</strong> do evento</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Final do dia</div>
+        <div class="block-item"><span class="bi-bullet">></span> Compilar This or That do dia (Editor remoto)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Montar Recap Carrossel end-of-day (postar manha seguinte 7-9h BR)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Enviar clips editados pros speakers em &lt;2h</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Roteiro sugerido &mdash; Dia 2</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Qual a coisa mais surpreendente que voce ouviu hoje?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Se pudesse trazer 1 ideia do Vale pro Brasil, qual seria?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> O que o Brasil faz melhor que o Vale?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-must-row">
+    <h4>Must-Have do Dia 2</h4>
+    <div class="must-items-row">
+      <span class="must-chip">Foto + video + carrossel nativo de TODOS os paineis</span>
+      <span class="must-chip">Foto lideres de painel no palco</span>
+      <span class="must-chip">Carrossel nativo por speaker (hot takes)</span>
+      <span class="must-chip">Videos com sponsors (30s)</span>
+      <span class="must-chip">Videos com parceiros</span>
+      <span class="must-chip">Gravar experiences</span>
+    </div>
+  </div>
+
+  <div class="day-stories">
+    <h4>Stories (15+ continuo)</h4>
+    <div class="stories-items">
+      <span class="story-chip">Plateia lotada</span>
+      <span class="story-chip">Bastidores palco</span>
+      <span class="story-chip">Reacoes da plateia</span>
+      <span class="story-chip">Quote de speaker (text)</span>
+      <span class="story-chip">Coffee break / networking</span>
+      <span class="story-chip">Enquete: "melhor palestra?"</span>
+      <span class="story-chip">Repost de participantes</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: DIA 3 — Conferencia 2 -->
+<div class="slide">
+  <span class="slide-number">05</span>
+  <div class="slide-label">Breakdown por Dia</div>
+
+  <div class="day-header">
+    <div class="day-badge d3">D3</div>
+    <div class="day-info">
+      <h2>Dia 3 &mdash; Conferencia 2</h2>
+      <div class="day-sub">08/04 (Terca) &bull; Ultimo dia = urgencia &bull; Meta: 14-18 posts + 15 stories</div>
+    </div>
+  </div>
+
+  <div class="day-blocks">
+    <div class="day-block">
+      <h4>Manha</h4>
+
+      <div class="block-section">
+        <div class="block-section-title">Abertura (8-9h)</div>
+        <div class="block-item"><span class="bi-bullet">></span> POV abertura do dia (Pessoa 2)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Postar Recap Carrossel do Dia 2 (7-9h BR)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Palestras da manha</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto + video de CADA painel</strong> (Pessoa 3)</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto dos lideres de painel</strong> no palco</div>
+        <div class="block-item"><span class="bi-bullet">></span> "O Minuto que Parou a Sala" &mdash; 2 quote clips (Pessoa 3)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Intervalo da manha</div>
+        <div class="block-item"><span class="bi-bullet">></span> Bate-bola BSV: 2-3 entrevistas (Pessoa 1)</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Video com Rodrigo Xavier</strong> &mdash; nao pode faltar</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Video com membro do board</strong></div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <h4>Tarde</h4>
+
+      <div class="block-section">
+        <div class="block-section-title">Palestras da tarde</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Foto + video dos ultimos paineis</strong></div>
+        <div class="block-item"><span class="bi-bullet">></span> "O Minuto que Parou a Sala" &mdash; 2 quote clips finais</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Intervalos da tarde</div>
+        <div class="block-item"><span class="bi-bullet">></span> Bate-bola BSV: 3-5 entrevistas de reflexao (Pessoa 1)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Ultimos takes de sponsors que faltaram</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Encerramento (5 min finais)</div>
+        <div class="block-item"><div class="bi-check must"></div> <strong>Video de encerramento</strong> &mdash; exibir antes do closing speech</div>
+        <div class="block-item"><span class="bi-bullet">></span> Closing speech &mdash; gravar na integra</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Pos-encerramento</div>
+        <div class="block-item"><span class="bi-bullet">></span> Reel "BSV 2026 em 60 segundos" (Editor remoto)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Reel emocional de encerramento (Editor remoto)</div>
+        <div class="block-item"><span class="bi-bullet">></span> Recap Carrossel do Dia 3 (postar manha seguinte)</div>
+      </div>
+
+      <div class="block-section">
+        <div class="block-section-title">Roteiro sugerido &mdash; Dia 3</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Qual conselho voce daria pro seu eu de 10 anos atras?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> O que voce leva da BSV pra sua empresa?</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Uma coisa que mudou na sua cabeca nesses 3 dias</div>
+        <div class="block-item"><span class="bi-bullet">"</span> Volta ano que vem?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-must-row">
+    <h4>Must-Have do Dia 3</h4>
+    <div class="must-items-row">
+      <span class="must-chip">Video com Rodrigo Xavier</span>
+      <span class="must-chip">Video com membro do board</span>
+      <span class="must-chip">Foto + video TODOS os paineis</span>
+      <span class="must-chip">Video encerramento (antes closing)</span>
+      <span class="must-chip">Sponsors que faltaram</span>
+      <span class="must-chip">Reel emocional final</span>
+    </div>
+  </div>
+
+  <div class="day-stories">
+    <h4>Stories (15+ continuo)</h4>
+    <div class="stories-items">
+      <span class="story-chip">Ultimo dia &mdash; urgencia</span>
+      <span class="story-chip">Palestras finais</span>
+      <span class="story-chip">Despedidas</span>
+      <span class="story-chip">Momentos emotivos</span>
+      <span class="story-chip">Bastidores encerramento</span>
+      <span class="story-chip">Pergunta: "volta ano que vem?"</span>
+      <span class="story-chip">Countdown "save the date 2027"</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Formatos — Overview -->
+<div class="slide">
+  <span class="slide-number">06</span>
+  <div class="slide-label">Formatos & Roteiros</div>
+  <h2>Formatos de Conteudo</h2>
+  <p style="color: var(--text2); margin-bottom: 24px; font-size: 14px;">Decisao da reuniao: testar 2-3 novos + manter feijao com arroz. Links clicaveis pra mostrar exemplos.</p>
+
+  <div class="formats-grid">
+    <div class="format-card">
+      <div class="format-num">01</div>
+      <div class="format-name">Bate-Bola BSV</div>
+      <div class="format-desc">1 pergunta, 1 resposta nos bastidores. HH: tom leve. Conf: tom conteudo.</div>
+      <div style="margin: 6px 0;"><a href="https://www.instagram.com/reel/DQz3U-YgZ2t/" target="_blank" style="color: var(--accent2); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--accent2);">Ver bate-bola &rarr;</a> &bull; <a href="https://www.instagram.com/theschoolofhardknockz/" target="_blank" style="color: var(--accent2); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--accent2);">@schoolofhardknockz &rarr;</a></div>
+      <div class="format-meta">
+        <span>Duracao: <span class="val">30-60s</span></span>
+        <span>Meta: <span class="val">3-8/dia</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-proven">PROVEN</span></div>
+    </div>
+    <div class="format-card">
+      <div class="format-num">02</div>
+      <div class="format-name">This or That</div>
+      <div class="format-desc">Perguntas binarias rapidas. Compilar 3-5 pessoas. HH e Conf.</div>
+      <div style="margin: 6px 0;"><a href="https://www.instagram.com/reel/DUY_WD4gaG8/" target="_blank" style="color: var(--accent2); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--accent2);">Ver this or that &rarr;</a></div>
+      <div class="format-meta">
+        <span>Duracao: <span class="val">15-30s</span></span>
+        <span>Meta: <span class="val">2-3/dia</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-new">NOVO</span></div>
+    </div>
+    <div class="format-card">
+      <div class="format-num">03</div>
+      <div class="format-name">Carrossel Nativo</div>
+      <div class="format-desc">Foto speaker + hot takes em P&amp;B + CTA. Montar no IG. Dias de Conf.</div>
+      <div class="format-meta">
+        <span>Slides: <span class="val">3-5</span></span>
+        <span>Meta: <span class="val">1 por speaker</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-new">NOVO</span></div>
+    </div>
+    <div class="format-card">
+      <div class="format-num">04</div>
+      <div class="format-name">O Minuto que Parou a Sala</div>
+      <div class="format-desc">Clip do quote mais impactante. Text overlay bold. Dias de Conf.</div>
+      <div style="margin: 6px 0;"><a href="https://www.instagram.com/reel/DV9ITcukTSA/" target="_blank" style="color: var(--accent2); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--accent2);">Ver corte SXSW &rarr;</a></div>
+      <div class="format-meta">
+        <span>Duracao: <span class="val">15-30s</span></span>
+        <span>Meta: <span class="val">2-3/dia</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-new">NOVO</span></div>
+    </div>
+    <div class="format-card">
+      <div class="format-num">05</div>
+      <div class="format-name">Reel Compilado</div>
+      <div class="format-desc">"Quem voce quer ouvir amanha?" com varias respostas. HH.</div>
+      <div class="format-meta">
+        <span>Duracao: <span class="val">45-90s</span></span>
+        <span>Meta: <span class="val">1 no HH</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-new">NOVO</span></div>
+    </div>
+    <div class="format-card">
+      <div class="format-num">06</div>
+      <div class="format-name">POV + Stories + Recap</div>
+      <div class="format-desc">POV abertura, stories continuo, recap carrossel end-of-day.</div>
+      <div style="margin: 6px 0;"><a href="https://www.instagram.com/reel/DKkMg2fsUn9/" target="_blank" style="color: var(--accent2); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--accent2);">Ver ref G4 comunidade &rarr;</a></div>
+      <div class="format-meta">
+        <span>Stories: <span class="val">15+/dia</span></span>
+        <span>Recap: <span class="val">1/dia</span></span>
+      </div>
+      <div style="margin-top: 8px;"><span class="tag tag-proven">PROVEN</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Carrossel Nativo — Exemplo Visual -->
+<div class="slide">
+  <span class="slide-number">07</span>
+  <div class="slide-label">Formato em Detalhe</div>
+  <h2>Carrossel Nativo &mdash; Hot Takes por Speaker</h2>
+  <p style="color: var(--text2); margin-bottom: 20px; font-size: 14px;">Montar direto no Instagram com foto do speaker. 1 carrossel por palestra/painel.</p>
+
+  <div style="display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: start;">
+    <div class="carousel-frames" style="gap: 16px;">
+      <div class="carousel-frame" style="width: 200px; height: 355px;">
+        <img src="img/carrossel-cover.jpg" alt="Slide 1 - Cover colorido">
+        <div class="frame-label">Slide 1 &mdash; Cover (cor)</div>
+      </div>
+      <div class="carousel-frame" style="width: 200px; height: 355px;">
+        <img src="img/carrossel-quotes.jpg" alt="Slide 2 - Hot take P&B">
+        <div class="frame-label">Slide 2+ &mdash; Quotes (P&amp;B)</div>
+      </div>
+      <div class="carousel-frame" style="width: 200px; height: 355px;">
+        <img src="img/carrossel-cta.jpg" alt="Ultimo slide - CTA">
+        <div class="frame-label">Ultimo &mdash; CTA</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px;">
+        <h4 style="font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;">Como montar</h4>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">1.</span> Tirar foto do speaker no palco (Pessoa 3)</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">2.</span> <strong>Slide 1:</strong> Foto colorida + texto bold "Hot takes BSV [Nome]."</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">3.</span> <strong>Slides 2-4:</strong> Mesma foto em P&amp;B + quotes numerados da palestra</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">4.</span> <strong>Ultimo slide:</strong> P&amp;B + CTA ("Comente streaming para acesso")</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">5.</span> Montar tudo no editor do Instagram, postar como carrossel</div>
+      </div>
+
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;">
+        <h4 style="font-size: 13px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;">Quando usar</h4>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">></span> Dias 2-3 (Conferencia) &mdash; durante ou logo apos cada palestra</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">></span> Pessoa 3 monta no celular entre os paineis</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">></span> Taguear speaker como co-author &mdash; vai pro feed deles</div>
+        <div class="block-item" style="font-size: 13px;"><span class="bi-bullet">></span> Meta: 1 por speaker principal, alto save rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Roteiros & Perguntas -->
+<div class="slide">
+  <span class="slide-number">08</span>
+  <div class="slide-label">Roteiros</div>
+  <h2>Roteiros & Perguntas</h2>
+
+  <!-- Bate-Bola Script -->
+  <h3 style="margin-bottom: 12px;">Bate-Bola &mdash; Script (60-90s)</h3>
+  <div class="script-flow" style="margin-bottom: 28px;">
+    <div class="script-step">
+      <div class="step-num">Hook</div>
+      <div class="step-title">Apresentacao</div>
+      <div class="step-example">Esse cara [achievement em 1 frase]</div>
+      <div class="step-time">3s</div>
+    </div>
+    <div class="script-step">
+      <div class="step-num">P1</div>
+      <div class="step-title">Contexto</div>
+      <div class="step-example">Como voce chegou ate aqui?</div>
+      <div class="step-time">15s</div>
+    </div>
+    <div class="script-step">
+      <div class="step-num">P2</div>
+      <div class="step-title">Especifica</div>
+      <div class="step-example">Como voce [achievement]?</div>
+      <div class="step-time">15s</div>
+    </div>
+    <div class="script-step">
+      <div class="step-num">P3</div>
+      <div class="step-title">Universal</div>
+      <div class="step-example">O que separa quem consegue?</div>
+      <div class="step-time">15s</div>
+    </div>
+    <div class="script-step">
+      <div class="step-num">Fecha</div>
+      <div class="step-title">Sempre a Mesma</div>
+      <div class="step-example">Um conselho pra quem ta comecando</div>
+      <div class="step-time">15s</div>
+    </div>
+  </div>
+
+  <!-- Perguntas por momento -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+    <div class="q-box">
+      <h4>Happy Hour (D1) &mdash; Tom Leve</h4>
+      <div class="q-item">Descreve a BSV em uma palavra</div>
+      <div class="q-item">O que te trouxe do outro lado do mundo?</div>
+      <div class="q-item">Qual palestra nao vai perder amanha?</div>
+      <div class="q-item">Seu hot take sobre IA</div>
+    </div>
+    <div class="q-box">
+      <h4>Conferencia (D2-D3) &mdash; Conteudo</h4>
+      <div class="q-item">Coisa mais surpreendente que ouviu hoje?</div>
+      <div class="q-item">1 ideia do Vale pro Brasil, qual seria?</div>
+      <div class="q-item">O que o Brasil faz melhor que o Vale?</div>
+      <div class="q-item">Maior erro que founders cometem?</div>
+    </div>
+    <div class="q-box">
+      <h4>This or That &mdash; Perguntas Rapidas</h4>
+      <div class="q-item" style="font-size: 12px;">Bootstrap <strong style="color: var(--accent);">vs</strong> VC</div>
+      <div class="q-item" style="font-size: 12px;">SP <strong style="color: var(--accent);">vs</strong> Vale</div>
+      <div class="q-item" style="font-size: 12px;">IA substitui <strong style="color: var(--accent);">vs</strong> empodera devs</div>
+      <div class="q-item" style="font-size: 12px;">Remoto <strong style="color: var(--accent);">vs</strong> Presencial</div>
+      <div class="q-item" style="font-size: 12px;">CEO <strong style="color: var(--accent);">vs</strong> CTO</div>
+      <div class="q-item" style="font-size: 12px;">Solo founder <strong style="color: var(--accent);">vs</strong> Co-founder</div>
+      <div class="q-item" style="font-size: 12px;">Errar rapido <strong style="color: var(--accent);">vs</strong> Planejar mais</div>
+      <div class="q-item" style="font-size: 12px;">Especialista <strong style="color: var(--accent);">vs</strong> Generalista</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: Checklists Sponsors -->
+<div class="slide">
+  <span class="slide-number">09</span>
+
+  <div class="slide-label">Checklists</div>
+  <h2>Sponsors &mdash; Take 30s Cada</h2>
+
+  <div class="checklist-container">
+    <div class="checklist-box must">
+      <h3><span style="color: var(--red); font-weight: 800;">SPONSORS</span></h3>
+      <div class="check-item"><div class="check-box"></div>Celcoin</div>
+      <div class="check-item"><div class="check-box"></div>Cubo Itau</div>
+      <div class="check-item"><div class="check-box"></div>Google for Startups</div>
+      <div class="check-item"><div class="check-box"></div>Jumpstart</div>
+      <div class="check-item"><div class="check-box"></div>Pinheiro Neto Advogados</div>
+      <div class="check-item"><div class="check-box"></div>SoftBank Investment Advisers</div>
+      <div class="check-item"><div class="check-box"></div>Grupo Visagio</div>
+      <div class="check-item"><div class="check-box"></div>Privalia</div>
+      <div class="check-item"><div class="check-box"></div>Prefeitura Rio / Rio AI City</div>
+    </div>
+    <div class="checklist-box must">
+      <h3><span style="color: var(--accent2); font-weight: 800;">PARCEIROS INSTITUCIONAIS</span></h3>
+      <div class="check-item"><div class="check-box"></div>Carreiras em Movimento</div>
+      <div class="check-item"><div class="check-box"></div>Do Silencio ao Silicio</div>
+      <div class="check-item"><div class="check-box"></div>Endeavor</div>
+      <div class="check-item"><div class="check-box"></div>Fundacao Estudar</div>
+      <div class="check-item"><div class="check-box"></div>LaLa</div>
+      <div class="check-item"><div class="check-box"></div>Monking</div>
+      <div class="check-item"><div class="check-box"></div>Pub.</div>
+      <div class="check-item"><div class="check-box"></div>Programa Diplomacia Inovacao</div>
+      <div class="check-item"><div class="check-box"></div>Cuco</div>
+      <div class="check-item"><div class="check-box"></div>Gerando Falcoes International</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <h3>Outros Must-Have</h3>
+    <div class="checklist-container">
+      <div class="checklist-box must">
+        <div class="check-item"><div class="check-box"></div>Video + foto de CADA painel</div>
+        <div class="check-item"><div class="check-box"></div>Foto dos lideres de painel no palco</div>
+        <div class="check-item"><div class="check-box"></div>Video com Rodrigo Xavier</div>
+        <div class="check-item"><div class="check-box"></div>Video com pelo menos 1 pessoa do board</div>
+        <div class="check-item"><div class="check-box"></div>Gravar experiences do evento</div>
+        <div class="check-item"><div class="check-box"></div>Video boas-vindas WhatsApp (Dia 1)</div>
+      </div>
+      <div class="checklist-box nice">
+        <h3 style="margin-bottom: 16px;"><span style="color: var(--yellow); font-weight: 800;">NICE-TO-HAVE</span></h3>
+        <div class="check-item"><div class="check-box"></div>Video encerramento (antes do closing)</div>
+        <div class="check-item"><div class="check-box"></div>Fotos comprovacao midia</div>
+        <div class="check-item"><div class="check-box"></div>Takes processo seletivo proximo ciclo</div>
+        <div class="check-item"><div class="check-box"></div>Foto de todos que subiram no palco</div>
+        <div class="check-item"><div class="check-box"></div>Hot Take em 30s (2/dia)</div>
+        <div class="check-item"><div class="check-box"></div>Reel "BSV 2026 em 60 segundos"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: Pessoas -->
+<div class="slide">
+  <span class="slide-number">10</span>
+  <div class="slide-label">Entrevistas</div>
+  <h2>Figuras-Chave &mdash; Nao Podem Faltar</h2>
+
+  <div class="people-grid">
+    <div class="person-card" style="border-color: var(--accent);">
+      <div class="person-num" style="color: var(--accent);">01</div>
+      <div class="person-name">Rodrigo Xavier</div>
+      <div class="person-role">Fundador BSV</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">02</div>
+      <div class="person-name">Francisco Gomes Neto</div>
+      <div class="person-role">CEO Embraer</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">03</div>
+      <div class="person-name">Romero Rodrigues</div>
+      <div class="person-role">Fundador Buscape, ex-SoftBank LatAm</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">04</div>
+      <div class="person-name">Nicolas Szekasy</div>
+      <div class="person-role">Co-fundador Kaszek &mdash; maior VC da LatAm</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">05</div>
+      <div class="person-name">Eric Acher</div>
+      <div class="person-role">Fundador Monashees</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">06</div>
+      <div class="person-name">Guilherme Gerdau Johannpeter</div>
+      <div class="person-role">Familia Gerdau</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">07</div>
+      <div class="person-name">Guilherme Horn</div>
+      <div class="person-role">Ex-Meta Brasil</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">08</div>
+      <div class="person-name">Thomaz Srougi</div>
+      <div class="person-role">Fundador dr.consulta</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">09</div>
+      <div class="person-name">Brian Requarth</div>
+      <div class="person-role">Fundador Latitud, ex-VivaReal</div>
+    </div>
+    <div class="person-card">
+      <div class="person-num">10</div>
+      <div class="person-name">Emilio Umeoka</div>
+      <div class="person-role">Ex-presidente SAP/Microsoft APAC</div>
+    </div>
+  </div>
+
+  <p style="margin-top: 24px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 12px; color: var(--text2);">
+    Checklist completo de sponsors (9) e parceiros institucionais (10) no slide 09
+  </p>
+</div>
+
+<!-- SLIDE 11: Midia (Nice-to-Have) -->
+<div class="slide">
+  <span class="slide-number">11</span>
+  <div class="slide-label">Nice-to-Have</div>
+  <h2>Coordenacao com Veiculos <span style="font-size: 20px; color: var(--yellow); font-weight: 600;">&mdash; Nice-to-Have</span></h2>
+
+  <div class="media-grid">
+    <div class="media-tier">
+      <h4><span class="cal-badge badge-green" style="margin: 0;">Tier 1</span> Alto Alcance</h4>
+      <div class="media-item"><span class="name">Epoca Negocios</span><span class="action">Collab post dados/insights</span></div>
+      <div class="media-item"><span class="name">Folha de SP</span><span class="action">Entrevistas exclusivas speakers</span></div>
+      <div class="media-item"><span class="name">Bloomberg Linea</span><span class="action">2-3 entrevistas VCs</span></div>
+      <div class="media-item"><span class="name">UOL</span><span class="action">Cobertura real-time</span></div>
+    </div>
+    <div class="media-tier">
+      <h4><span class="cal-badge badge-blue" style="margin: 0;">Tier 2</span> Nicho Tech</h4>
+      <div class="media-item"><span class="name">Pipeline (Valor)</span><span class="action">Entrevistas VCs + reels</span></div>
+      <div class="media-item"><span class="name">Startups.com.br</span><span class="action">Jornalista embedded</span></div>
+      <div class="media-item"><span class="name">Valor Economico</span><span class="action">Carrossel co-published</span></div>
+      <div class="media-item"><span class="name">Techdrops</span><span class="action">Cobertura IA / deep tech</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;">
+    <h4 style="font-size: 14px; margin-bottom: 16px;">Tatica com todos os veiculos</h4>
+    <div class="check-item" style="border-color: var(--border);"><div class="check-box" style="border-color: var(--accent);"></div>Criar Google Drive compartilhado para fotos/videos</div>
+    <div class="check-item" style="border-color: var(--border);"><div class="check-box" style="border-color: var(--accent);"></div>Combinar: "mandamos foto, voces postam marcando @brazilatsiliconvalley"</div>
+    <div class="check-item" style="border-color: var(--border);"><div class="check-box" style="border-color: var(--accent);"></div>Enviar clip editado da palestra pra speaker em &lt;2h</div>
+    <div class="check-item" style="border-color: transparent;"><div class="check-box" style="border-color: var(--accent);"></div>Usar co-authorship do Instagram em todos os posts com parceiros</div>
+  </div>
+</div>
+
+
+<!-- SLIDE 12: Equipe -->
+<div class="slide">
+  <span class="slide-number">12</span>
+  <div class="slide-label">Equipe</div>
+  <h2>Time no Evento</h2>
+
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-icon">1</div>
+      <div class="team-role">Bate-Bola + This or That</div>
+      <div class="team-who">Pessoa 1</div>
+      <div class="team-equip">Celular + Rode Wireless GO II</div>
+    </div>
+    <div class="team-card">
+      <div class="team-icon">2</div>
+      <div class="team-role">Stories + Behind the Scenes</div>
+      <div class="team-who">Pessoa 2</div>
+      <div class="team-equip">Celular</div>
+    </div>
+    <div class="team-card">
+      <div class="team-icon">3</div>
+      <div class="team-role">Palco (Clips + Fotos + Carrossel Nativo)</div>
+      <div class="team-who">Pessoa 3</div>
+      <div class="team-equip">Celular / Camera</div>
+    </div>
+    <div class="team-card">
+      <div class="team-icon">R</div>
+      <div class="team-role">Edicao Remota</div>
+      <div class="team-who">Editor remoto</div>
+      <div class="team-equip">Recebe raw via Drive/AirDrop</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;">
+    <h4 style="font-size: 14px; margin-bottom: 12px;">Caption Rules</h4>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13px; color: var(--text2);">
+      <div>Primeira frase = insight provocativo</div>
+      <div>Max 150 palavras</div>
+      <div>Taguear entrevistado como co-author</div>
+      <div>1 CTA suave no final</div>
+      <div>Quebra de linha a cada 1-2 frases</div>
+      <div>3 hashtags marca + 5-8 descoberta</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  BSV 2026 — Guia Operacional | Baseado no plano original + reuniao BSV x Monking (01/04/2026) | Gerado em 04/04/2026
+</div>
+
+</body>
+</html>
